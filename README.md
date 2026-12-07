@@ -1,7 +1,7 @@
 # issue2md
 
 [![CI](https://github.com/johnqtcg/issue2md/actions/workflows/ci.yml/badge.svg)](https://github.com/johnqtcg/issue2md/actions/workflows/ci.yml)
-![Go Version](https://img.shields.io/badge/go-1.25.10-00ADD8)
+![Go Version](https://img.shields.io/badge/go-1.26.11-00ADD8)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 Turn GitHub `Issue`, `Pull Request`, and `Discussion` URLs into clean Markdown for archiving, sharing, and downstream automation. One tool, two entrypoints: use the **CLI** for local export or the **Web service** for browser and API-driven workflows. When `OPENAI_API_KEY` is configured, output can also include a structured `## AI Summary` section with summary, decisions, and action items.
@@ -27,7 +27,7 @@ Language:
 <a id="prerequisites"></a>
 ## Prerequisites
 
-- Go `>= 1.25` (current: `go 1.25.10`) ([download](https://go.dev/dl/))
+- Go `>= 1.26` (current: `go 1.26.11`) ([download](https://go.dev/dl/))
 - A GitHub Personal Access Token with `repo` read permission ([create one](https://github.com/settings/tokens))
 - _(Optional)_ An OpenAI API key — required only for the `## AI Summary` output feature
 - _(Optional)_ Docker — required only for `make docker-build`
@@ -72,7 +72,7 @@ curl -sS -X POST http://127.0.0.1:18080/convert \
 ```
 
 Notes:
-- Requires Go `>= 1.25` and an installed binary.
+- Requires Go `>= 1.26` and an installed binary.
 - If you prefer local binaries, use `make build-cli` or `make web`.
 - Contributor checks: `make ci COVER_MIN=80` for the full local gate; `make help` lists all targets.
 

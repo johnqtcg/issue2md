@@ -39,3 +39,30 @@ forces setup-go to resolve+download the newest matching patch from the manifest.
    still builds from the pinned `ARG GO_VERSION`, so a green govulncheck does not
    guarantee the shipped binary is patched. Automating the pin bump (scheduled PR
    updating go.mod + Dockerfile + READMEs) is the fuller solution if desired.
+
+## govulncheck "Fixed in" is a higher *minor* — `1.25.x` + `check-latest` cannot reach it
+
+**Date:** 2026-12-07
+
+**Context:** CI red with 14 stdlib findings. The scan ran `go1.25.14`; every "Fixed in"
+was `go1.26.x`. `go-version: '1.25.x'` + `check-latest: true` was already in place.
+
+**Root cause:** Go 1.25 left the support window (`https://go.dev/dl/?mode=json` lists only
+the two newest minors: 1.27.4 and 1.26.11). 1.25.14 is its last patch, so no patch bump
+can ever fix these. Patch-floating only works inside a supported minor.
+
+**Fix:** move the minor everywhere in one change — go.mod, Dockerfile `GO_VERSION`,
+both READMEs (badge, "current" line, ">= 1.x" lines), and all five `go-version` entries
+in ci.yml. `TestGoVersionPinnedConsistently` guards the first three.
+
+**Rules for next time:**
+1. If "Found in" and "Fixed in" differ by *minor*, it is a minor bump, not a patch bump.
+   Check the supported list before choosing a target.
+2. Prove a candidate toolchain without editing files: `GOTOOLCHAIN=go1.X.Y govulncheck ./...`.
+3. Tools must be built by the target toolchain. A govulncheck built by Go 1.26 cannot
+   analyse the Go 1.27 stdlib ("application built with go1.26"). CI is fine because it
+   `go install`s after setup-go; to reproduce locally use `GOBIN=<dir> GOTOOLCHAIN=go1.X.Y
+   go install <tool>@<pinned version>`, then run `make ci` with that dir first on PATH.
+4. Pick the lowest supported minor that clears every "Fixed in" and passes `make ci`; a
+   newer minor adds unverifiable tool-compat risk. Expect this again when Go 1.28 ships
+   (~Feb 2027) and 1.26 leaves support.
